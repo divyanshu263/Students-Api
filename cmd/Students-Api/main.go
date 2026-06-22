@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	sqlite "github.com/divyanshu263/students-api/cmd/Students-Api/Internal/Storage/Sqlite"
 	"github.com/divyanshu263/students-api/cmd/Students-Api/Internal/config"
 	"github.com/divyanshu263/students-api/cmd/Students-Api/Internal/http/handlers/student"
 )
@@ -17,11 +18,19 @@ import (
 func main() {
 	// Load config
 	cfg := config.MustLoad()
+
 	// Database setup
+	storage, err := sqlite.New(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	slog.Info("Storage initialized", slog.String("env", cfg.Env), slog.String("version", "1.0.0"))
+
 	// setup router
 	router := http.NewServeMux()
 
-	router.HandleFunc("POST /api/students", student.New())
+	router.HandleFunc("POST /api/students", student.New(storage))
 	// setup server
 
 	server := http.Server{
